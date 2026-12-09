@@ -58,7 +58,7 @@ export function Navbar({ onOpenPalette }: NavbarProps) {
             onClick={() => setMobileOpen(false)}
             className="font-serif text-xl tracking-wide text-[var(--fg)] transition-opacity hover:opacity-80"
           >
-            {PROFILE.firstName}
+            {PROFILE.name}
           </Link>
 
           <nav

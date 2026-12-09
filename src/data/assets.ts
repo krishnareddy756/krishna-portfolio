@@ -16,6 +16,14 @@ export const ASSETS = {
   projects: {
     unitedAirAi: "/assets/projects/voice-rag.webp",
     sigmaGpt: "/assets/projects/linkshub.webp",
+    wanderlust: "/assets/projects/wanderlust.webp",
+    agenticRagPdf: "/assets/projects/agentic-rag-pdf.webp",
+    langGraph: "/assets/projects/langgraph-agents.webp",
+    lumbarSpine: "/assets/projects/lumbar-spine-mri.webp",
+    emotionClassification: "/assets/projects/emotion-classification.webp",
+    kubernetesBasics: "/assets/projects/kubernetes-basics.webp",
+    cicdDemo: "/assets/projects/cicd-demo.webp",
+    jenkinsDemo: "/assets/projects/jenkins-demo.webp",
   },
   experiments: {
     memoryBox: "/assets/experiments/memory-box.webp",
@@ -23,7 +31,7 @@ export const ASSETS = {
     notFound404: "/assets/experiments/404.webp",
   },
   photos: {
-    photo2: "/assets/photos/photo2.webp",
+    graduationDay: "/assets/photos/graduationdaywithfriends.webp",
     photo3: "/assets/photos/photo3.webp",
     photo4: "/assets/photos/photo4.webp",
     photo5: "/assets/photos/photo5.webp",

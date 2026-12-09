@@ -4,13 +4,13 @@ import type { FolderCardItem, MemoryItem } from "../types/portfolio";
 export const MEMORY_ITEMS: readonly MemoryItem[] = [
   {
     id: "mem-1",
-    caption: "heaven",
-    image: ASSETS.photos.photo2,
-    audio: ASSETS.music.mcsher,
+    caption: "graduation day",
+    image: ASSETS.photos.graduationDay,
+    audio: ASSETS.music.nightchanges,
     px: 18,
     py: 22,
-    width: 125,
-    height: 160,
+    width: 135,
+    height: 180,
   },
   {
     id: "mem-2",
@@ -116,6 +116,6 @@ export const MEMORY_ITEMS: readonly MemoryItem[] = [
 
 export const FOLDER_CARDS: readonly FolderCardItem[] = [
   { id: 1, image: ASSETS.photos.photo4, title: "summer", date: "JUN 24" },
-  { id: 2, image: ASSETS.photos.photo2, title: "good days", date: "AUG 24" },
+  { id: 2, image: ASSETS.photos.graduationDay, title: "graduation day", date: "2026" },
   { id: 3, image: ASSETS.photos.photo5, title: "memories", date: "DEC 24" },
 ];

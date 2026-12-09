@@ -16,7 +16,7 @@ export interface SideRailItem {
   icon: "user" | "mail" | "folder" | "briefcase" | "wrench" | "github";
 }
 
-export type ProjectCategory = "All" | "Frontend" | "Backend" | "Fullstack";
+export type ProjectCategory = "All" | "Fullstack" | "Backend" | "AIML" | "DevOps";
 
 export interface ProjectLinks {
   live?: string;

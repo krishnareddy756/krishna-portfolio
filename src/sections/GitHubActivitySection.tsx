@@ -1,11 +1,13 @@
-import { useMemo } from "react";
-import { ExternalLink } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { Container } from "../components/layout/Container";
 import { SectionBand } from "../components/layout/SectionBand";
-import { useGitHubContributions } from "../hooks/useGitHubContributions";
+import {
+  useGitHubContributions,
+  type ContributionCell,
+} from "../hooks/useGitHubContributions";
 import { PROFILE } from "../data/profile";
 
-const LEVEL_OPACITIES = [0.07, 0.25, 0.45, 0.7, 1] as const;
 const MONTHS = [
   "Jan",
   "Feb",
@@ -21,10 +23,88 @@ const MONTHS = [
   "Dec",
 ] as const;
 
-export function GitHubActivitySection() {
-  const { cells, total, live, isLoading } = useGitHubContributions(
-    PROFILE.github.username
+const LEVEL_STYLES: Record<number, string> = {
+  0: "bg-[var(--chip)] border border-[var(--line)] text-transparent",
+  1: "bg-blue-200 text-blue-950 dark:bg-[#12335c] dark:text-sky-100",
+  2: "bg-blue-400 text-white dark:bg-[#185399] dark:text-white",
+  3: "bg-blue-600 text-white dark:bg-[#1e74db] dark:text-white",
+  4: "bg-blue-700 text-white dark:bg-[#389bff] dark:text-white dark:shadow-[0_0_8px_rgba(56,155,255,0.4)]",
+};
+
+function formatDateLabel(isoDate: string): string {
+  if (!isoDate) return "";
+  const parsed = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(parsed);
+}
+
+function OctocatOutlineIcon({ className = "size-6" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+      <path d="M9 18c-4.51 2-5-2-7-2" />
+    </svg>
   );
+}
+
+function PixelCatIcon({ className = "h-7 w-7" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      shapeRendering="crispEdges"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* Ears */}
+      <rect x="4" y="1" width="2" height="2" />
+      <rect x="10" y="1" width="2" height="2" />
+      {/* Head */}
+      <rect x="4" y="3" width="8" height="4" />
+      {/* Eyes cut out */}
+      <rect x="5" y="4" width="1" height="1" fill="var(--bg)" />
+      <rect x="10" y="4" width="1" height="1" fill="var(--bg)" />
+      {/* Whiskers / nose */}
+      <rect x="7" y="5" width="2" height="1" fill="var(--bg)" />
+      {/* Body */}
+      <rect x="5" y="7" width="6" height="5" />
+      {/* Tail */}
+      <rect x="11" y="9" width="2" height="1" />
+      <rect x="13" y="7" width="1" height="3" />
+      {/* Paws */}
+      <rect x="4" y="12" width="3" height="2" />
+      <rect x="9" y="12" width="3" height="2" />
+      <rect x="3" y="13" width="1" height="1" />
+      <rect x="12" y="13" width="1" height="1" />
+    </svg>
+  );
+}
+
+export function GitHubActivitySection() {
+  const {
+    cells,
+    total,
+    longestStreak,
+    activeDays,
+    busiestDay,
+    live,
+    isLoading,
+  } = useGitHubContributions(PROFILE.github.username);
+
+  const [hoveredCell, setHoveredCell] = useState<ContributionCell | null>(null);
 
   const rollingMonths = useMemo(() => {
     const startMonth = (new Date().getMonth() + 1) % 12;
@@ -40,18 +120,77 @@ export function GitHubActivitySection() {
             href={PROFILE.socials.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 font-mono text-[11px] text-[var(--muted)] transition-colors hover:text-[var(--fg)]"
+            className="group flex items-center gap-1 font-mono text-[11px] font-medium text-[var(--muted)] transition-colors hover:text-[var(--fg)]"
           >
-            <span>@{PROFILE.github.username}</span>
-            <ExternalLink size={12} aria-hidden="true" />
+            <span>View Profile</span>
+            <ArrowUpRight
+              className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </a>
         }
       />
 
       <Container className="px-6 py-6 sm:px-8">
-        <div className="overflow-x-auto pb-2">
-          <div className="min-w-[640px]">
-            <div className="mb-1.5 flex justify-between pr-8 font-mono text-[10px] text-[var(--soft)]">
+        {/* Custom Editorial Sub-header */}
+        <div>
+          <div className="flex items-center gap-2.5 text-[var(--fg)]">
+            <OctocatOutlineIcon className="size-6 shrink-0" />
+            <h3 className="font-serif text-[26px] italic leading-none tracking-wide sm:text-[30px]">
+              Github Activity
+            </h3>
+          </div>
+          <p className="mt-1.5 text-[13px] text-[var(--muted)]">
+            <span className="font-semibold text-[var(--fg)]">
+              {PROFILE.github.username}
+            </span>
+            &apos;s proof of progress
+          </p>
+        </div>
+
+        {/* 4-Column GitHub Metrics Strip */}
+        <div className="mt-6 grid grid-cols-2 border-y border-[var(--line)] sm:grid-cols-4 sm:divide-x sm:divide-[var(--line)]">
+          <div className="border-b border-r border-[var(--line)] py-4 pr-4 sm:border-b-0 sm:border-r-0">
+            <p className="text-[11px] text-[var(--muted)]">Longest streak</p>
+            <p className="mt-2 flex items-baseline gap-1.5">
+              <span className="font-mono text-2xl font-bold tracking-tight text-[var(--fg)]">
+                {longestStreak}
+              </span>
+              <span className="text-[11px] text-[var(--soft)]">days</span>
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between border-b border-[var(--line)] py-4 pl-4 sm:border-b-0 sm:px-4">
+            <div>
+              <p className="text-[11px] text-[var(--muted)]">Active days</p>
+              <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-[var(--fg)]">
+                {activeDays}
+              </p>
+            </div>
+            <PixelCatIcon className="h-7 w-7 shrink-0 text-[var(--fg)] opacity-90" />
+          </div>
+
+          <div className="border-r border-[var(--line)] py-4 pr-4 sm:border-r-0 sm:px-4">
+            <p className="text-[11px] text-[var(--muted)]">Busiest day</p>
+            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-[var(--fg)]">
+              {busiestDay}
+            </p>
+          </div>
+
+          <div className="py-4 pl-4">
+            <p className="text-[11px] text-[var(--muted)]">
+              Total contributions
+            </p>
+            <p className="mt-2 font-mono text-2xl font-bold tracking-tight text-[var(--fg)]">
+              {total.toLocaleString()}
+            </p>
+          </div>
+        </div>
+
+        {/* Blue Circular Numbered Contribution Heatmap */}
+        <div className="mt-6 overflow-x-auto pb-2">
+          <div className="min-w-[690px]">
+            <div className="mb-2 flex justify-between pr-6 font-mono text-[10px] text-[var(--soft)]">
               {rollingMonths.map((month, idx) => (
                 <span key={`${month}-${idx}`}>{month}</span>
               ))}
@@ -68,37 +207,73 @@ export function GitHubActivitySection() {
                 isLoading ? "animate-pulse" : ""
               }`}
             >
-              {cells.map((level, index) =>
-                level === null ? (
-                  <span key={`pad-${index}`} className="size-[10px]" />
-                ) : (
-                  <span
-                    key={`cell-${index}`}
-                    className="size-[10px] rounded-[2px] bg-[var(--fg)] transition-transform duration-150 hover:scale-125"
-                    style={{
-                      opacity: LEVEL_OPACITIES[level] ?? LEVEL_OPACITIES[0],
-                    }}
-                  />
-                )
-              )}
+              {cells.map((cell, index) => {
+                if (cell === null) {
+                  return <span key={`pad-${index}`} className="size-[13px]" />;
+                }
+
+                const isActive = cell.count > 0;
+                const displayCount =
+                  cell.count > 99 ? "99+" : isActive ? String(cell.count) : "";
+                const tooltipText = isActive
+                  ? `${cell.count} contribution${
+                      cell.count === 1 ? "" : "s"
+                    } on ${formatDateLabel(cell.date)}`
+                  : `No contributions on ${formatDateLabel(cell.date)}`;
+
+                return (
+                  <button
+                    key={`cell-${cell.date}-${index}`}
+                    type="button"
+                    title={tooltipText}
+                    aria-label={tooltipText}
+                    onMouseEnter={() => setHoveredCell(cell)}
+                    onMouseLeave={() =>
+                      setHoveredCell((prev) =>
+                        prev?.date === cell.date ? null : prev
+                      )
+                    }
+                    onFocus={() => setHoveredCell(cell)}
+                    onBlur={() =>
+                      setHoveredCell((prev) =>
+                        prev?.date === cell.date ? null : prev
+                      )
+                    }
+                    className={`flex size-[13px] cursor-default items-center justify-center rounded-full font-mono text-[6.5px] font-bold leading-none tabular-nums transition-transform duration-150 hover:z-10 hover:scale-125 focus-visible:z-10 focus-visible:scale-125 ${
+                      LEVEL_STYLES[cell.level] ?? LEVEL_STYLES[0]
+                    }`}
+                  >
+                    {displayCount}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="mt-2.5 flex items-center justify-between font-mono text-[11px] text-[var(--muted)]">
-              <span>
-                {isLoading
-                  ? "Loading GitHub contributions..."
-                  : live
-                    ? `${total.toLocaleString()} contributions in the last year`
-                    : `${PROFILE.github.contributionsLastYear} commits in the last year`}
+            {/* Footer status / interactive hover readout + blue circle legend */}
+            <div className="mt-3 flex items-center justify-between gap-4 font-mono text-[11px] text-[var(--muted)]">
+              <span aria-live="polite" className="truncate">
+                {hoveredCell
+                  ? hoveredCell.count > 0
+                    ? `${hoveredCell.count} contribution${
+                        hoveredCell.count === 1 ? "" : "s"
+                      } on ${formatDateLabel(hoveredCell.date)}`
+                    : `No contributions on ${formatDateLabel(hoveredCell.date)}`
+                  : isLoading
+                    ? "Loading GitHub contributions..."
+                    : live
+                      ? `${total.toLocaleString()} contributions in the last year`
+                      : `${PROFILE.github.contributionsLastYear} commits in the last year`}
               </span>
 
-              <span className="flex items-center gap-1.5" aria-hidden="true">
+              <span
+                className="flex shrink-0 items-center gap-1.5"
+                aria-hidden="true"
+              >
                 <span>Less</span>
-                {LEVEL_OPACITIES.map((opacity, idx) => (
+                {[0, 1, 2, 3, 4].map((lvl) => (
                   <span
-                    key={idx}
-                    className="size-[10px] rounded-[2px] bg-[var(--fg)]"
-                    style={{ opacity }}
+                    key={lvl}
+                    className={`size-[10px] rounded-full ${LEVEL_STYLES[lvl]}`}
                   />
                 ))}
                 <span>More</span>
