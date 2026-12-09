@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import { Analytics } from "@vercel/analytics/react";
@@ -18,6 +18,9 @@ import { CertificationsPage } from "./pages/CertificationsPage";
 import { ExperiencePage } from "./pages/ExperiencePage";
 import { ContactPage } from "./pages/ContactPage";
 import { KNOWN_ROUTES } from "./data/navigation";
+
+const WritingPage = lazy(() => import("./pages/WritingPage"));
+const ExperimentsPage = lazy(() => import("./pages/ExperimentsPage"));
 
 function RoutedAppShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -61,80 +64,68 @@ function RoutedAppShell() {
         />
       }
     >
-      <Routes>
-        <Route
-          path="/"
-          element={<HomePage onOpenPalette={() => setPaletteOpen(true)} />}
-        />
-        <Route path="/projects" element={<ProjectsPage />} />
-        <Route path="/certifications" element={<CertificationsPage />} />
-        <Route path="/experience" element={<ExperiencePage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route
-          path="/writing"
-          element={
-            <PageShell
-              title="Writing & Thoughts"
-              routePath="/writing"
-              stageNote="Stage 1 route shell — Writing page will be implemented in Stage 6."
-            />
-          }
-        />
-        <Route
-          path="/experiments"
-          element={
-            <PageShell
-              title="Experiments"
-              routePath="/experiments"
-              stageNote="Stage 1 route shell — Experiments index will be implemented in Stage 6."
-            />
-          }
-        />
-        <Route
-          path="/experiments/memory-box"
-          element={
-            <PageShell
-              title="Memory Box"
-              routePath="/experiments/memory-box"
-              stageNote="Stage 1 route shell — Full-screen Memory Box will be implemented in Stage 7."
-              fullscreen
-            />
-          }
-        />
-        <Route
-          path="/experiments/vending-machine"
-          element={
-            <PageShell
-              title="Vending Machine"
-              routePath="/experiments/vending-machine"
-              stageNote="Stage 1 route shell — Isometric Vending Machine will be implemented in Stage 7."
-              fullscreen
-            />
-          }
-        />
-        <Route
-          path="/experiments/404"
-          element={
-            <PageShell
-              title="404"
-              routePath="/experiments/404"
-              stageNote="Stage 1 route shell — Matter.js Physics 404 will be implemented in Stage 8."
-              fullscreen
-            />
-          }
-        />
-        <Route
-          path="*"
-          element={
-            <PageShell
-              title="404 — Not Found"
-              routePath="*"
-              stageNote="Stage 1 fallback route shell — Matter.js Physics 404 will be implemented in Stage 8."
-              fullscreen
-            />
-          }
-        />
-      </Routes>
+      <Suspense
+        fallback={
+          <div className="min-h-[60vh] bg-[var(--bg)]" aria-busy="true" />
+        }
+      >
+        <Routes>
+          <Route
+            path="/"
+            element={<HomePage onOpenPalette={() => setPaletteOpen(true)} />}
+          />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/certifications" element={<CertificationsPage />} />
+          <Route path="/experience" element={<ExperiencePage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/writing" element={<WritingPage />} />
+          <Route path="/experiments" element={<ExperimentsPage />} />
+          <Route
+            path="/experiments/memory-box"
+            element={
+              <PageShell
+                title="Memory Box"
+                routePath="/experiments/memory-box"
+                stageNote="Stage 1 route shell — Full-screen Memory Box will be implemented in Stage 7."
+                fullscreen
+              />
+            }
+          />
+          <Route
+            path="/experiments/vending-machine"
+            element={
+              <PageShell
+                title="Vending Machine"
+                routePath="/experiments/vending-machine"
+                stageNote="Stage 1 route shell — Isometric Vending Machine will be implemented in Stage 7."
+                fullscreen
+              />
+            }
+          />
+          <Route
+            path="/experiments/404"
+            element={
+              <PageShell
+                title="404"
+                routePath="/experiments/404"
+                stageNote="Stage 1 route shell — Matter.js Physics 404 will be implemented in Stage 8."
+                fullscreen
+              />
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <PageShell
+                title="404 — Not Found"
+                routePath="*"
+                stageNote="Stage 1 fallback route shell — Matter.js Physics 404 will be implemented in Stage 8."
+                fullscreen
+              />
+            }
+          />
+        </Routes>
+      </Suspense>
     </AppLayout>
   );
 }
