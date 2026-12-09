@@ -869,7 +869,13 @@ export function VendingMachine({
           Drag the coin into the slot, press a button, take what drops.
         </p>
       )}
-      <button type="button" className="hlv-snd" />
+      <button
+        type="button"
+        className="hlv-snd"
+        aria-label="Toggle vending machine sound"
+      >
+        {sound ? "sound on" : "sound off"}
+      </button>
     </div>
   );
 }
