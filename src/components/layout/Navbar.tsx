@@ -93,6 +93,7 @@ export function Navbar({ onOpenPalette }: NavbarProps) {
               <button
                 type="button"
                 aria-label="Search Command Palette"
+                data-cursor-label="open command palette"
                 onClick={onOpenPalette}
                 className="grid size-7 cursor-pointer place-items-center rounded-full border border-[var(--line)] text-[var(--muted)] transition-all duration-300 hover:text-[var(--fg)]"
               >
