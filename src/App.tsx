@@ -6,11 +6,13 @@ import { ThemeProvider } from "./context/ThemeContext";
 import { SmoothScrollProvider } from "./context/SmoothScrollContext";
 import { VisitorProvider } from "./context/VisitorContext";
 import { AppLayout } from "./components/layout/AppLayout";
+import { OnThisPageRail } from "./components/layout/OnThisPageRail";
 import { ScrollRestoration } from "./components/layout/ScrollRestoration";
 import { PageShell } from "./components/layout/PageShell";
 import { BlueprintPreloader } from "./components/preloader/BlueprintPreloader";
 import { CommandPalette } from "./components/interactive/CommandPalette";
 import { CustomCursorLabel } from "./components/interactive/CustomCursorLabel";
+import { HomePage } from "./pages/HomePage";
 import { KNOWN_ROUTES } from "./data/navigation";
 
 function RoutedAppShell() {
@@ -47,6 +49,7 @@ function RoutedAppShell() {
   return (
     <AppLayout
       onOpenPalette={() => setPaletteOpen(true)}
+      sideRail={<OnThisPageRail />}
       overlays={
         <CommandPalette
           open={paletteOpen}
@@ -57,13 +60,7 @@ function RoutedAppShell() {
       <Routes>
         <Route
           path="/"
-          element={
-            <PageShell
-              title="Home"
-              routePath="/"
-              stageNote="Stage 1 route shell — Home sections and interactions will be implemented in Stages 3–4."
-            />
-          }
+          element={<HomePage onOpenPalette={() => setPaletteOpen(true)} />}
         />
         <Route
           path="/projects"
