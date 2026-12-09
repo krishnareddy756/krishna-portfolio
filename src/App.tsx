@@ -21,6 +21,8 @@ import { KNOWN_ROUTES } from "./data/navigation";
 
 const WritingPage = lazy(() => import("./pages/WritingPage"));
 const ExperimentsPage = lazy(() => import("./pages/ExperimentsPage"));
+const MemoryBoxPage = lazy(() => import("./pages/MemoryBoxPage"));
+const VendingMachinePage = lazy(() => import("./pages/VendingMachinePage"));
 
 function RoutedAppShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -80,27 +82,10 @@ function RoutedAppShell() {
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/writing" element={<WritingPage />} />
           <Route path="/experiments" element={<ExperimentsPage />} />
-          <Route
-            path="/experiments/memory-box"
-            element={
-              <PageShell
-                title="Memory Box"
-                routePath="/experiments/memory-box"
-                stageNote="Stage 1 route shell — Full-screen Memory Box will be implemented in Stage 7."
-                fullscreen
-              />
-            }
-          />
+          <Route path="/experiments/memory-box" element={<MemoryBoxPage />} />
           <Route
             path="/experiments/vending-machine"
-            element={
-              <PageShell
-                title="Vending Machine"
-                routePath="/experiments/vending-machine"
-                stageNote="Stage 1 route shell — Isometric Vending Machine will be implemented in Stage 7."
-                fullscreen
-              />
-            }
+            element={<VendingMachinePage />}
           />
           <Route
             path="/experiments/404"
