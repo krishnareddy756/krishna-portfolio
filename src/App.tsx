@@ -13,6 +13,10 @@ import { BlueprintPreloader } from "./components/preloader/BlueprintPreloader";
 import { CommandPalette } from "./components/interactive/CommandPalette";
 import { CustomCursorLabel } from "./components/interactive/CustomCursorLabel";
 import { HomePage } from "./pages/HomePage";
+import { ProjectsPage } from "./pages/ProjectsPage";
+import { CertificationsPage } from "./pages/CertificationsPage";
+import { ExperiencePage } from "./pages/ExperiencePage";
+import { ContactPage } from "./pages/ContactPage";
 import { KNOWN_ROUTES } from "./data/navigation";
 
 function RoutedAppShell() {
@@ -62,46 +66,10 @@ function RoutedAppShell() {
           path="/"
           element={<HomePage onOpenPalette={() => setPaletteOpen(true)} />}
         />
-        <Route
-          path="/projects"
-          element={
-            <PageShell
-              title="Projects"
-              routePath="/projects"
-              stageNote="Stage 1 route shell — Searchable Projects page will be implemented in Stage 5."
-            />
-          }
-        />
-        <Route
-          path="/certifications"
-          element={
-            <PageShell
-              title="Certifications & Education"
-              routePath="/certifications"
-              stageNote="Stage 1 route shell — Certifications & Education page will be implemented in Stage 5."
-            />
-          }
-        />
-        <Route
-          path="/experience"
-          element={
-            <PageShell
-              title="Experience"
-              routePath="/experience"
-              stageNote="Stage 1 route shell — Detailed Experience page will be implemented in Stage 5."
-            />
-          }
-        />
-        <Route
-          path="/contact"
-          element={
-            <PageShell
-              title="Contact"
-              routePath="/contact"
-              stageNote="Stage 1 route shell — Contact page will be implemented in Stage 5."
-            />
-          }
-        />
+        <Route path="/projects" element={<ProjectsPage />} />
+        <Route path="/certifications" element={<CertificationsPage />} />
+        <Route path="/experience" element={<ExperiencePage />} />
+        <Route path="/contact" element={<ContactPage />} />
         <Route
           path="/writing"
           element={
