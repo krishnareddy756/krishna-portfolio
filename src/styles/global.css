@@ -1,0 +1,189 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Global resets & typography */
+* {
+  border-color: var(--line);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html {
+  scroll-behavior: auto;
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  color: var(--fg);
+  overflow-x: hidden;
+  transition: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: none;
+}
+
+::-moz-selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+/* Custom utility classes from live reference */
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.bg-stripes {
+  background-image: repeating-linear-gradient(
+    315deg,
+    var(--stripe) 0,
+    var(--stripe) 1px,
+    transparent 1px,
+    transparent 7px
+  );
+}
+
+.text-glitch {
+  text-shadow:
+    -1.5px 0 0 rgba(0, 200, 255, 0.6),
+    1.5px 0 0 rgba(255, 80, 0, 0.6);
+}
+
+/* Fixed bottom viewport blur vignette */
+.bottom-blur {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 130px;
+  z-index: 9990;
+  pointer-events: none;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(5px);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgb(0, 0, 0) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgb(0, 0, 0) 100%);
+}
+
+@media (max-width: 768px) {
+  .bottom-blur {
+    height: 110px;
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(5px);
+  }
+}
+
+/* Lenis smooth scroll base rules */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch],
+.lenis [data-lenis-prevent-vertical],
+.lenis [data-lenis-prevent-horizontal] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+.lenis.lenis-autoToggle {
+  transition-property: overflow;
+  transition-duration: 1ms;
+  transition-behavior: allow-discrete;
+}
+
+/* Circular View Transition theme reveal */
+@keyframes theme-reveal {
+  0% {
+    clip-path: circle(0px at var(--theme-x) var(--theme-y));
+  }
+  45% {
+    clip-path: circle(45vmax at var(--theme-x) var(--theme-y));
+  }
+  100% {
+    clip-path: circle(150vmax at var(--theme-x) var(--theme-y));
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  clip-path: circle(0px at var(--theme-x) var(--theme-y));
+  animation: theme-reveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+/* Decorative canvases hidden on touch/coarse devices */
+canvas[aria-hidden="true"] {
+  pointer-events: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  canvas[aria-hidden="true"] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+    clip-path: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}

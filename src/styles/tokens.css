@@ -1,0 +1,46 @@
+/* Theme tokens extracted from live site (https://portfolio-six-swart-86.vercel.app/)
+ * Dark is the default (:root); light mode applies via html.light.
+ * Fixes live-site undefined tokens: --accent and --line-active.
+ */
+
+:root {
+  --bg: #0a0a0a;
+  --fg: #f5f5f4;
+  --muted: #a1a1aa;
+  --soft: #63636b;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-active: rgba(255, 255, 255, 0.28);
+  --stripe: rgba(255, 255, 255, 0.055);
+  --hover: rgba(255, 255, 255, 0.05);
+  --card: #101010;
+  --chip: #161616;
+  --accent: #f5f5f4;
+
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --neon-color: #ffffff;
+  --neon-glow: rgba(255, 255, 255, 0.75);
+
+  --theme-x: 50vw;
+  --theme-y: 50vh;
+}
+
+.light {
+  --bg: #fcfcfb;
+  --fg: #18181b;
+  --muted: #52525b;
+  --soft: #a1a1aa;
+  --line: rgba(0, 0, 0, 0.1);
+  --line-active: rgba(0, 0, 0, 0.28);
+  --stripe: rgba(0, 0, 0, 0.055);
+  --hover: rgba(0, 0, 0, 0.04);
+  --card: #ffffff;
+  --chip: #f4f4f5;
+  --accent: #18181b;
+
+  --neon-color: #2563eb;
+  --neon-glow: rgba(37, 99, 235, 0.75);
+}
