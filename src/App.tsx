@@ -8,7 +8,6 @@ import { VisitorProvider } from "./context/VisitorContext";
 import { AppLayout } from "./components/layout/AppLayout";
 import { OnThisPageRail } from "./components/layout/OnThisPageRail";
 import { ScrollRestoration } from "./components/layout/ScrollRestoration";
-import { PageShell } from "./components/layout/PageShell";
 import { BlueprintPreloader } from "./components/preloader/BlueprintPreloader";
 import { CommandPalette } from "./components/interactive/CommandPalette";
 import { CustomCursorLabel } from "./components/interactive/CustomCursorLabel";
@@ -23,6 +22,7 @@ const WritingPage = lazy(() => import("./pages/WritingPage"));
 const ExperimentsPage = lazy(() => import("./pages/ExperimentsPage"));
 const MemoryBoxPage = lazy(() => import("./pages/MemoryBoxPage"));
 const VendingMachinePage = lazy(() => import("./pages/VendingMachinePage"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 function RoutedAppShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -87,28 +87,8 @@ function RoutedAppShell() {
             path="/experiments/vending-machine"
             element={<VendingMachinePage />}
           />
-          <Route
-            path="/experiments/404"
-            element={
-              <PageShell
-                title="404"
-                routePath="/experiments/404"
-                stageNote="Stage 1 route shell — Matter.js Physics 404 will be implemented in Stage 8."
-                fullscreen
-              />
-            }
-          />
-          <Route
-            path="*"
-            element={
-              <PageShell
-                title="404 — Not Found"
-                routePath="*"
-                stageNote="Stage 1 fallback route shell — Matter.js Physics 404 will be implemented in Stage 8."
-                fullscreen
-              />
-            }
-          />
+          <Route path="/experiments/404" element={<NotFoundPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
     </AppLayout>
