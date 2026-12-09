@@ -26,9 +26,12 @@ interface HeroSectionProps {
 export function HeroSection({ onOpenPalette, floatingSlot }: HeroSectionProps) {
   const [roleIndex, setRoleIndex] = useState(0);
   const [imageIndex, setImageIndex] = useState(0);
+  const [bannerIndex, setBannerIndex] = useState(0);
   const { count, isLoading } = useVisitor();
   const { scrollTo } = useSmoothScroll();
   const reducedMotion = useReducedMotion();
+
+  const banners = PROFILE.bannerImages;
 
   useEffect(() => {
     if (reducedMotion || PROFILE.rotatingRoles.length <= 1) return undefined;
@@ -37,6 +40,14 @@ export function HeroSection({ onOpenPalette, floatingSlot }: HeroSectionProps) {
     }, 3200);
     return () => window.clearInterval(interval);
   }, [reducedMotion]);
+
+  useEffect(() => {
+    if (reducedMotion || banners.length <= 1) return undefined;
+    const interval = window.setInterval(() => {
+      setBannerIndex((prev) => (prev + 1) % banners.length);
+    }, 5000);
+    return () => window.clearInterval(interval);
+  }, [reducedMotion, banners.length, bannerIndex]);
 
   const switchProfileImage = () => {
     const next = (imageIndex + 1) % PROFILE.profileImages.length;
@@ -57,39 +68,84 @@ export function HeroSection({ onOpenPalette, floatingSlot }: HeroSectionProps) {
     PROFILE.rotatingRoles[roleIndex] ?? PROFILE.rotatingRoles[0];
   const currentImage =
     PROFILE.profileImages[imageIndex] ?? PROFILE.profileImages[0];
+  const currentBanner = banners[bannerIndex] ?? {
+    src: PROFILE.bannerImage,
+    alt: "Developer desk banner",
+    label: "Sleeping",
+  };
 
   return (
     <section aria-label="Introduction" className="relative">
       {floatingSlot}
 
-      {/* Starry Night GIF Banner with subtle architectural fade */}
-      <Container>
+      {/* Cycling Pixel-Art Developer Banner with smooth crossfade */}
+      <Container className="z-10">
         <div className="relative h-40 overflow-hidden border-b border-[var(--line)] bg-neutral-950 sm:h-48">
-          <img
-            src={PROFILE.bannerImage}
-            alt="Starry Night banner"
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-            className="h-full w-full object-cover object-center opacity-90 transition-opacity duration-500 hover:opacity-100"
+          <AnimatePresence initial={false} mode="sync">
+            <motion.img
+              key={currentBanner.src}
+              src={currentBanner.src}
+              alt={currentBanner.alt}
+              loading={bannerIndex === 0 ? "eager" : "lazy"}
+              decoding="async"
+              fetchPriority={bannerIndex === 0 ? "high" : "auto"}
+              initial={reducedMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 0.92 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.7, ease: "easeInOut" }}
+              className="absolute inset-0 h-full w-full object-cover object-center"
+            />
+          </AnimatePresence>
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/25 to-transparent"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/25 to-transparent"
+            className="pointer-events-none absolute inset-0 z-10 opacity-15 [background-image:repeating-linear-gradient(0deg,rgba(255,255,255,0.05)_0,rgba(255,255,255,0.05)_1px,transparent_1px,transparent_5px)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-15 [background-image:repeating-linear-gradient(0deg,rgba(255,255,255,0.05)_0,rgba(255,255,255,0.05)_1px,transparent_1px,transparent_5px)]"
+            className="pointer-events-none absolute inset-0 z-10 opacity-20 [background-image:repeating-linear-gradient(90deg,rgba(0,0,0,0.12)_0,rgba(0,0,0,0.12)_1px,transparent_1px,transparent_28px)]"
           />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-20 [background-image:repeating-linear-gradient(90deg,rgba(0,0,0,0.12)_0,rgba(0,0,0,0.12)_1px,transparent_1px,transparent_28px)]"
-          />
+
+          {/* Subtle scene cycle indicator */}
+          {banners.length > 1 && (
+            <div
+              role="group"
+              aria-label="Hero banner scenes"
+              className="absolute bottom-2.5 right-3 z-20 flex items-center gap-2 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 backdrop-blur-md"
+            >
+              <span className="font-mono text-[9.5px] uppercase tracking-wider text-white/80">
+                {currentBanner.label}
+              </span>
+              <div className="flex items-center gap-1">
+                {banners.map((slide, idx) => {
+                  const active = idx === bannerIndex;
+                  return (
+                    <button
+                      key={slide.src}
+                      type="button"
+                      onClick={() => setBannerIndex(idx)}
+                      aria-label={`Show ${slide.label} banner scene`}
+                      aria-pressed={active}
+                      className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white ${
+                        active
+                          ? "w-4 bg-white"
+                          : "w-1.5 bg-white/40 hover:bg-white/75"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </Container>
 
       {/* Editorial Hero Content */}
-      <Container className="px-6 pb-8 pt-0 sm:px-8 sm:pb-10">
+      <Container className="z-20 px-6 pb-8 pt-0 sm:px-8 sm:pb-10">
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
@@ -102,7 +158,7 @@ export function HeroSection({ onOpenPalette, floatingSlot }: HeroSectionProps) {
               onClick={switchProfileImage}
               aria-label="Switch profile photo"
               data-cursor-label="click to switch profile image"
-              className="group relative -mt-12 grid size-24 shrink-0 cursor-pointer select-none place-items-center overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--chip)] shadow-lg ring-4 ring-[var(--bg)] transition-transform duration-300 hover:scale-[1.02] sm:-mt-14 sm:size-[104px]"
+              className="group relative z-30 -mt-12 grid size-24 shrink-0 cursor-pointer select-none place-items-center overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--chip)] shadow-lg ring-4 ring-[var(--bg)] transition-transform duration-300 hover:scale-[1.02] sm:-mt-14 sm:size-[104px]"
             >
               <img
                 src={currentImage}

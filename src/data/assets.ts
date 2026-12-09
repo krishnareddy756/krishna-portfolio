@@ -12,6 +12,9 @@ export const ASSETS = {
     primary: "/assets/profile/profile.webp",
     secondary: "/assets/profile/profile2.webp",
     socialBanner: "/assets/profile/social-banner.gif",
+    bannerCoding: "/assets/profile/banner-coding.gif",
+    bannerCoffee: "/assets/profile/banner-coffee.gif",
+    bannerShipped: "/assets/profile/banner-shipped.gif",
   },
   projects: {
     unitedAirAi: "/assets/projects/unitedair-ai.webp",
@@ -29,6 +32,12 @@ export const ASSETS = {
     memoryBox: "/assets/experiments/memory-box.webp",
     vendingMachine: "/assets/experiments/vending-machine.webp",
     notFound404: "/assets/experiments/404.webp",
+  },
+  margins: {
+    galaxyLeft: "/assets/margins/galaxy-left.webp",
+    galaxyRight: "/assets/margins/galaxy-right.webp",
+    daylightLeft: "/assets/margins/daylight-left.webp",
+    daylightRight: "/assets/margins/daylight-right.webp",
   },
   photos: {
     graduationDay: "/assets/photos/graduationdaywithfriends.webp",

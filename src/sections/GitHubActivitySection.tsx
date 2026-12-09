@@ -106,10 +106,44 @@ export function GitHubActivitySection() {
 
   const [hoveredCell, setHoveredCell] = useState<ContributionCell | null>(null);
 
-  const rollingMonths = useMemo(() => {
-    const startMonth = (new Date().getMonth() + 1) % 12;
-    return Array.from({ length: 12 }, (_, idx) => MONTHS[(startMonth + idx) % 12]);
-  }, []);
+  const monthMarkers = useMemo(() => {
+    const totalWeeks = Math.ceil(cells.length / 7);
+    if (totalWeeks === 0) return [];
+
+    const markers: { label: string; col: number }[] = [];
+    let lastMonth = -1;
+
+    for (let week = 0; week < totalWeeks; week += 1) {
+      let firstCell: ContributionCell | null = null;
+      for (let day = 0; day < 7; day += 1) {
+        const candidate = cells[week * 7 + day];
+        if (candidate) {
+          firstCell = candidate;
+          break;
+        }
+      }
+      if (!firstCell?.date) continue;
+
+      const parsed = new Date(`${firstCell.date}T00:00:00`);
+      if (Number.isNaN(parsed.getTime())) continue;
+      const month = parsed.getMonth();
+
+      if (month !== lastMonth) {
+        // Avoid colliding labels on partial first/last week
+        if (
+          markers.length === 0 ||
+          week - markers[markers.length - 1].col >= 3
+        ) {
+          markers.push({ label: MONTHS[month], col: week });
+        }
+        lastMonth = month;
+      }
+    }
+
+    return markers;
+  }, [cells]);
+
+  const totalWeeks = Math.max(1, Math.ceil(cells.length / 7));
 
   return (
     <section id="github">
@@ -190,22 +224,22 @@ export function GitHubActivitySection() {
         {/* Blue Circular Numbered Contribution Heatmap */}
         <div className="mt-6 overflow-x-auto pb-2">
           <div className="min-w-[690px]">
-            <div className="mb-2 flex justify-between pr-6 font-mono text-[10px] text-[var(--soft)]">
-              {rollingMonths.map((month, idx) => (
-                <span key={`${month}-${idx}`}>{month}</span>
+            <div className="relative mb-2 h-4 font-mono text-[10px] text-[var(--soft)]">
+              {monthMarkers.map((marker) => (
+                <span
+                  key={`${marker.label}-${marker.col}`}
+                  style={{ left: `${(marker.col / totalWeeks) * 100}%` }}
+                  className="absolute top-0"
+                >
+                  {marker.label}
+                </span>
               ))}
             </div>
 
             <div
               role="img"
-              aria-label={
-                live
-                  ? `GitHub contribution heatmap showing ${total} contributions in the last year`
-                  : `GitHub contribution heatmap showing ${PROFILE.github.contributionsLastYear} commits in the last year`
-              }
-              className={`grid grid-flow-col grid-rows-7 gap-[3px] ${
-                isLoading ? "animate-pulse" : ""
-              }`}
+              aria-label={`GitHub contribution heatmap for ${PROFILE.github.username} showing ${total} contributions in the last year`}
+              className="grid grid-flow-col grid-rows-7 gap-[3px]"
             >
               {cells.map((cell, index) => {
                 if (cell === null) {
@@ -259,10 +293,10 @@ export function GitHubActivitySection() {
                       } on ${formatDateLabel(hoveredCell.date)}`
                     : `No contributions on ${formatDateLabel(hoveredCell.date)}`
                   : isLoading
-                    ? "Loading GitHub contributions..."
+                    ? `${total.toLocaleString()} contributions in the last year (syncing...)`
                     : live
                       ? `${total.toLocaleString()} contributions in the last year`
-                      : `${PROFILE.github.contributionsLastYear} commits in the last year`}
+                      : `${total.toLocaleString()} contributions in the last year (verified snapshot)`}
               </span>
 
               <span

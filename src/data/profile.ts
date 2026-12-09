@@ -22,6 +22,28 @@ export const PROFILE: ProfileData = {
     "Java Full Stack Developer building Spring Boot and React applications, REST APIs, and AI-powered backend systems.",
   profileImages: [ASSETS.profile.primary, ASSETS.profile.secondary],
   bannerImage: ASSETS.profile.socialBanner,
+  bannerImages: [
+    {
+      src: ASSETS.profile.socialBanner,
+      alt: "Developer asleep at desk beside blue-screen monitor late at night",
+      label: "Sleeping",
+    },
+    {
+      src: ASSETS.profile.bannerCoding,
+      alt: "Developer coding late at night across dual glowing monitors",
+      label: "Coding",
+    },
+    {
+      src: ASSETS.profile.bannerCoffee,
+      alt: "Developer taking a midnight coffee break reviewing architecture graph",
+      label: "Debugging",
+    },
+    {
+      src: ASSETS.profile.bannerShipped,
+      alt: "Developer celebrating at sunrise after a successful deployment",
+      label: "Shipped",
+    },
+  ],
   socialBannerImage: ASSETS.profile.socialBanner,
   quote: {
     text: "The best way to predict the future is to build it.",
@@ -58,7 +80,7 @@ export const PROFILE: ProfileData = {
   },
   github: {
     username: "krishnareddy756",
-    contributionsLastYear: "500+",
+    contributionsLastYear: "116",
   },
   footerNote: "Built by Sai Krishna Reddy",
 };

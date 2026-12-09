@@ -152,6 +152,12 @@ export interface SocialHoverCardProfile {
   bannerText: string;
 }
 
+export interface BannerSlide {
+  src: string;
+  alt: string;
+  label: string;
+}
+
 export interface ProfileData {
   name: string;
   firstName: string;
@@ -167,6 +173,7 @@ export interface ProfileData {
   tagline: string;
   profileImages: readonly string[];
   bannerImage: string;
+  bannerImages: readonly BannerSlide[];
   socialBannerImage: string;
   quote: QuoteItem;
   about: readonly string[];

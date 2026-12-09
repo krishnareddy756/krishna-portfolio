@@ -1,4 +1,9 @@
 import { useEffect, useState } from "react";
+import {
+  GITHUB_SNAPSHOT_ENTRIES,
+  GITHUB_SNAPSHOT_TOTAL,
+  GITHUB_SNAPSHOT_USERNAME,
+} from "../data/githubSnapshot";
 
 export interface ContributionCell {
   date: string;
@@ -61,40 +66,18 @@ function computeStats(entries: readonly ContributionCell[]): {
   return { longestStreak, activeDays, busiestDay, sumTotal };
 }
 
-function buildFallbackContributions(username: string): {
-  cells: (ContributionCell | null)[];
-  total: number;
-  longestStreak: number;
-  activeDays: number;
-  busiestDay: number;
-} {
-  let hash = 5381;
-  for (let i = 0; i < username.length; i += 1) {
-    hash = ((hash * 33) ^ username.charCodeAt(i)) >>> 0;
-  }
-
-  let seed = hash || 1;
-  const entries: ContributionCell[] = [];
-  const today = new Date();
-  const totalDays = 365;
-
-  for (let i = totalDays - 1; i >= 0; i -= 1) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - i);
-    const isoDate = d.toISOString().slice(0, 10);
-
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    const bucket = seed % 100;
-    const level =
-      bucket < 46 ? 0 : bucket < 68 ? 1 : bucket < 84 ? 2 : bucket < 94 ? 3 : 4;
-
-    let count = 0;
-    if (level === 1) count = 1 + (seed % 2);
-    else if (level === 2) count = 3 + (seed % 3);
-    else if (level === 3) count = 6 + (seed % 4);
-    else if (level === 4) count = 10 + (seed % 8);
-
-    entries.push({ date: isoDate, count, level });
+function buildStateFromEntries(
+  entries: readonly ContributionCell[],
+  reportedTotal?: number
+): Omit<GitHubContributionsState, "live" | "isLoading" | "error"> {
+  if (entries.length === 0) {
+    return {
+      cells: [],
+      total: 0,
+      longestStreak: 0,
+      activeDays: 0,
+      busiestDay: 0,
+    };
   }
 
   const firstDay = new Date(`${entries[0].date}T00:00:00`).getDay();
@@ -105,24 +88,33 @@ function buildFallbackContributions(username: string): {
   const stats = computeStats(entries);
   return {
     cells: [...leadingPad, ...entries],
-    total: stats.sumTotal,
+    total: typeof reportedTotal === "number" ? reportedTotal : stats.sumTotal,
     longestStreak: stats.longestStreak,
     activeDays: stats.activeDays,
     busiestDay: stats.busiestDay,
   };
 }
 
+function getVerifiedSnapshot(
+  username: string
+): Omit<GitHubContributionsState, "live" | "isLoading" | "error"> {
+  if (username.toLowerCase() !== GITHUB_SNAPSHOT_USERNAME.toLowerCase()) {
+    return buildStateFromEntries([]);
+  }
+
+  const entries: ContributionCell[] = GITHUB_SNAPSHOT_ENTRIES.map(
+    ([date, count, level]) => ({ date, count, level })
+  );
+  return buildStateFromEntries(entries, GITHUB_SNAPSHOT_TOTAL);
+}
+
 export function useGitHubContributions(
   username: string
 ): GitHubContributionsState {
   const [state, setState] = useState<GitHubContributionsState>(() => {
-    const fallback = buildFallbackContributions(username);
+    const snapshot = getVerifiedSnapshot(username);
     return {
-      cells: fallback.cells,
-      total: fallback.total,
-      longestStreak: fallback.longestStreak,
-      activeDays: fallback.activeDays,
-      busiestDay: fallback.busiestDay,
+      ...snapshot,
       live: false,
       isLoading: true,
       error: false,
@@ -151,7 +143,8 @@ export function useGitHubContributions(
         }
 
         const normalized: ContributionCell[] = contributions.map((item) => {
-          const count = typeof item.count === "number" ? Math.max(0, item.count) : 0;
+          const count =
+            typeof item.count === "number" ? Math.max(0, item.count) : 0;
           const level =
             typeof item.level === "number"
               ? Math.max(0, Math.min(4, item.level))
@@ -165,24 +158,11 @@ export function useGitHubContributions(
           };
         });
 
-        const firstDay = new Date(`${normalized[0].date}T00:00:00`).getDay();
-        const leadingPad = Number.isNaN(firstDay)
-          ? []
-          : Array<null>(firstDay).fill(null);
-
-        const stats = computeStats(normalized);
-        const total =
-          typeof json.total?.lastYear === "number"
-            ? json.total.lastYear
-            : stats.sumTotal;
+        const built = buildStateFromEntries(normalized, json.total?.lastYear);
 
         if (!cancelled) {
           setState({
-            cells: [...leadingPad, ...normalized],
-            total,
-            longestStreak: stats.longestStreak,
-            activeDays: stats.activeDays,
-            busiestDay: stats.busiestDay,
+            ...built,
             live: true,
             isLoading: false,
             error: false,
