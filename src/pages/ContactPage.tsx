@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Check, CircleCheck, Copy, Mail, Send } from "lucide-react";
+import { Check, CircleCheck, Copy, Loader2, Mail, Send } from "lucide-react";
 import { Container } from "../components/layout/Container";
 import { SectionBand } from "../components/layout/SectionBand";
 import { SocialHoverCards } from "../components/interactive/SocialHoverCards";
@@ -10,15 +10,31 @@ interface ContactFormState {
   name: string;
   email: string;
   message: string;
+  botcheck: boolean;
+}
+
+interface SubmissionResult {
+  name: string;
+  mode: "web3forms" | "mailto";
+}
+
+interface Web3FormsResponse {
+  success?: boolean;
+  message?: string;
 }
 
 const INITIAL_FORM: ContactFormState = {
   name: "",
   email: "",
   message: "",
+  botcheck: false,
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+const WEB3FORMS_ACCESS_KEY = (
+  import.meta.env.VITE_WEB3FORMS_ACCESS_KEY ?? ""
+).trim();
 
 function fallbackCopyText(text: string): boolean {
   try {
@@ -39,21 +55,20 @@ function fallbackCopyText(text: string): boolean {
 
 export function ContactPage() {
   const [form, setForm] = useState<ContactFormState>(INITIAL_FORM);
-  const [submittedName, setSubmittedName] = useState<string | null>(null);
+  const [submission, setSubmission] = useState<SubmissionResult | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   const copyTimerRef = useRef<number | null>(null);
-  const submitTimerRef = useRef<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     return () => {
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
-      if (submitTimerRef.current !== null) {
-        window.clearTimeout(submitTimerRef.current);
-      }
+      abortRef.current?.abort();
     };
   }, []);
 
@@ -82,8 +97,10 @@ export function ContactPage() {
     }, 2000);
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting) return;
+
     const name = form.name.trim();
     const email = form.email.trim();
     const message = form.message.trim();
@@ -98,17 +115,81 @@ export function ContactPage() {
       return;
     }
 
-    setErrorMessage(null);
-    setSubmittedName(name);
-
-    if (submitTimerRef.current !== null) {
-      window.clearTimeout(submitTimerRef.current);
-    }
-    submitTimerRef.current = window.setTimeout(() => {
-      setSubmittedName(null);
+    // Silent honeypot discard for automated bots
+    if (form.botcheck) {
       setForm(INITIAL_FORM);
-      submitTimerRef.current = null;
-    }, 4000);
+      setSubmission({ name, mode: "web3forms" });
+      return;
+    }
+
+    setErrorMessage(null);
+
+    // Graceful mailto fallback if Web3Forms access key isn't configured yet
+    if (!WEB3FORMS_ACCESS_KEY) {
+      const subject = encodeURIComponent(
+        `Portfolio inquiry from ${name}`
+      );
+      const body = encodeURIComponent(
+        `Name: ${name}\nEmail: ${email}\n\n${message}`
+      );
+      window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+      setSubmission({ name, mode: "mailto" });
+      setForm(INITIAL_FORM);
+      return;
+    }
+
+    setIsSubmitting(true);
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: `New Portfolio Message from ${name}`,
+          from_name: `${PROFILE.name} Portfolio`,
+          name,
+          email,
+          replyto: email,
+          message,
+          botcheck: "",
+        }),
+      });
+
+      const data = (await response.json().catch(() => ({}))) as Web3FormsResponse;
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || "Unable to send your message right now."
+        );
+      }
+
+      setSubmission({ name, mode: "web3forms" });
+      setForm(INITIAL_FORM);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
+      const msg =
+        error instanceof Error && error.message
+          ? error.message
+          : "Network error while sending your message.";
+      setErrorMessage(
+        `${msg} You can also email directly at ${PROFILE.email}.`
+      );
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -238,36 +319,63 @@ export function ContactPage() {
               </div>
 
               <div className="p-6 md:p-8">
-                {submittedName ? (
+                {submission ? (
                   <div
                     role="status"
                     aria-live="polite"
-                    className="flex min-h-[300px] items-center justify-center border border-blue-500/30 bg-blue-500/10 p-6 text-center text-blue-300"
+                    className="flex min-h-[300px] items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-6 text-center"
                   >
                     <div>
                       <CircleCheck
-                        className="mx-auto mb-3 size-8 text-blue-400"
+                        className="mx-auto mb-3 size-8 text-emerald-500"
                         aria-hidden="true"
                       />
-                      <h4 className="text-[15px] font-semibold">
-                        Message Sent!
+                      <h4 className="text-[15px] font-semibold text-[var(--fg)]">
+                        {submission.mode === "web3forms"
+                          ? "Message Sent!"
+                          : "Email Draft Opened"}
                       </h4>
-                      <p className="mt-1 text-xs text-blue-200/80">
-                        Thanks for reaching out, {submittedName}. I&apos;ll get
-                        back to you shortly.
+                      <p className="mt-1 text-xs text-[var(--muted)]">
+                        {submission.mode === "web3forms"
+                          ? `Thanks for reaching out, ${submission.name}. Your message has been delivered to my inbox.`
+                          : `Thanks, ${submission.name}. Your default mail app was opened with your message pre-filled for ${PROFILE.email}.`}
                       </p>
-                      <p className="mt-3 font-mono text-[10px] text-blue-200/60">
-                        Client-side preview only — for direct delivery, email{" "}
-                        {PROFILE.email}.
-                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setSubmission(null)}
+                        className="mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--line)] bg-[var(--chip)] px-3.5 py-2 font-mono text-[11px] text-[var(--fg)] transition-colors hover:border-[var(--line-active)] hover:bg-[var(--hover)]"
+                      >
+                        Send Another Message
+                      </button>
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+                  <form
+                    onSubmit={(event) => void handleSubmit(event)}
+                    className="space-y-5"
+                    noValidate
+                  >
+                    {/* Hidden honeypot field for spam protection */}
+                    <input
+                      type="checkbox"
+                      name="botcheck"
+                      checked={form.botcheck}
+                      onChange={(event) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          botcheck: event.target.checked,
+                        }))
+                      }
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      className="hidden"
+                    />
+
                     {errorMessage && (
                       <div
                         role="alert"
-                        className="border border-amber-500/40 bg-amber-500/10 px-3 py-2 font-mono text-[11px] text-amber-300"
+                        className="border border-amber-500/40 bg-amber-500/10 px-3 py-2 font-mono text-[11px] text-amber-600 dark:text-amber-300"
                       >
                         {errorMessage}
                       </div>
@@ -285,6 +393,7 @@ export function ContactPage() {
                         name="name"
                         type="text"
                         required
+                        disabled={isSubmitting}
                         value={form.name}
                         onChange={(event) => {
                           setForm((prev) => ({
@@ -294,7 +403,7 @@ export function ContactPage() {
                           if (errorMessage) setErrorMessage(null);
                         }}
                         placeholder="Your name"
-                        className="w-full border border-[var(--line)] bg-[var(--chip)] px-3 py-3 text-[12px] text-[var(--fg)] outline-none transition-colors placeholder:text-[var(--soft)] focus:border-blue-500/60"
+                        className="w-full border border-[var(--line)] bg-[var(--chip)] px-3 py-3 text-[12px] text-[var(--fg)] outline-none transition-colors placeholder:text-[var(--soft)] focus:border-[var(--line-active)] disabled:opacity-60"
                       />
                     </div>
 
@@ -310,6 +419,7 @@ export function ContactPage() {
                         name="email"
                         type="email"
                         required
+                        disabled={isSubmitting}
                         value={form.email}
                         onChange={(event) => {
                           setForm((prev) => ({
@@ -319,7 +429,7 @@ export function ContactPage() {
                           if (errorMessage) setErrorMessage(null);
                         }}
                         placeholder="you@example.com"
-                        className="w-full border border-[var(--line)] bg-[var(--chip)] px-3 py-3 text-[12px] text-[var(--fg)] outline-none transition-colors placeholder:text-[var(--soft)] focus:border-blue-500/60"
+                        className="w-full border border-[var(--line)] bg-[var(--chip)] px-3 py-3 text-[12px] text-[var(--fg)] outline-none transition-colors placeholder:text-[var(--soft)] focus:border-[var(--line-active)] disabled:opacity-60"
                       />
                     </div>
 
@@ -335,6 +445,7 @@ export function ContactPage() {
                         name="message"
                         rows={6}
                         required
+                        disabled={isSubmitting}
                         value={form.message}
                         onChange={(event) => {
                           setForm((prev) => ({
@@ -344,16 +455,29 @@ export function ContactPage() {
                           if (errorMessage) setErrorMessage(null);
                         }}
                         placeholder="Tell me about your project, idea, or opportunity..."
-                        className="w-full resize-none border border-[var(--line)] bg-[var(--chip)] px-3 py-3 text-[12px] text-[var(--fg)] outline-none transition-colors placeholder:text-[var(--soft)] focus:border-blue-500/60"
+                        className="w-full resize-none border border-[var(--line)] bg-[var(--chip)] px-3 py-3 text-[12px] text-[var(--fg)] outline-none transition-colors placeholder:text-[var(--soft)] focus:border-[var(--line-active)] disabled:opacity-60"
                       />
                     </div>
 
                     <button
                       type="submit"
-                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 bg-[var(--fg)] px-6 py-3 text-[12px] font-semibold text-[var(--bg)] transition-all duration-200 hover:-translate-y-0.5 hover:opacity-90"
+                      disabled={isSubmitting}
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 bg-[var(--fg)] px-6 py-3 text-[12px] font-semibold text-[var(--bg)] transition-all duration-200 hover:-translate-y-0.5 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
                     >
-                      Send Message
-                      <Send className="size-3.5" aria-hidden="true" />
+                      {isSubmitting ? (
+                        <>
+                          <Loader2
+                            className="size-3.5 animate-spin"
+                            aria-hidden="true"
+                          />
+                          <span>Sending...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Send Message</span>
+                          <Send className="size-3.5" aria-hidden="true" />
+                        </>
+                      )}
                     </button>
                   </form>
                 )}
