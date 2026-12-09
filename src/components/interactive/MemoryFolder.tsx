@@ -74,22 +74,16 @@ const FOLDER_THEMES: Record<
 
 const CARD_TRANSFORMS = [
   {
-    y: { open: -160, hover: -30, rest: -10 },
-    x: { open: 70, rest: 40 },
-    rotate: { open: 18, hover: 14, rest: 10 },
-    delay: { open: 0.1, hover: 0.12, rest: 0 },
-  },
-  {
-    y: { open: -180, hover: -35, rest: -20 },
-    x: { open: 0, rest: 3 },
-    rotate: { open: -3, hover: -1, rest: 2 },
-    delay: { open: 0.05, hover: 0.06, rest: 0 },
-  },
-  {
-    y: { open: -170, hover: -44, rest: -22 },
-    x: { open: -65, rest: -40 },
-    rotate: { open: -14, hover: -9, rest: -5 },
+    y: { open: -172, hover: -38, rest: -18 },
+    x: { open: -56, rest: -30 },
+    rotate: { open: -12, hover: -8, rest: -5 },
     delay: { open: 0, hover: 0, rest: 0 },
+  },
+  {
+    y: { open: -172, hover: -38, rest: -18 },
+    x: { open: 56, rest: 30 },
+    rotate: { open: 12, hover: 8, rest: 5 },
+    delay: { open: 0.06, hover: 0.06, rest: 0 },
   },
 ] as const;
 

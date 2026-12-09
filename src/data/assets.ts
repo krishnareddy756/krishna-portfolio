@@ -14,8 +14,8 @@ export const ASSETS = {
     socialBanner: "/assets/profile/social-banner.gif",
   },
   projects: {
-    unitedAirAi: "/assets/projects/voice-rag.webp",
-    sigmaGpt: "/assets/projects/linkshub.webp",
+    unitedAirAi: "/assets/projects/unitedair-ai.webp",
+    sigmaGpt: "/assets/projects/sigmagpt.webp",
     wanderlust: "/assets/projects/wanderlust.webp",
     agenticRagPdf: "/assets/projects/agentic-rag-pdf.webp",
     langGraph: "/assets/projects/langgraph-agents.webp",
@@ -32,16 +32,7 @@ export const ASSETS = {
   },
   photos: {
     graduationDay: "/assets/photos/graduationdaywithfriends.webp",
-    photo3: "/assets/photos/photo3.webp",
-    photo4: "/assets/photos/photo4.webp",
-    photo5: "/assets/photos/photo5.webp",
-    photo6: "/assets/photos/photo6.webp",
-    photo8: "/assets/photos/photo8.webp",
-    photo10: "/assets/photos/photo10.webp",
-    photo12: "/assets/photos/photo12.webp",
-    photo13: "/assets/photos/photo13.webp",
-    photo14: "/assets/photos/photo14.webp",
-    photo15: "/assets/photos/photo15.webp",
+    divine: "/assets/photos/photo5.webp",
   },
   music: {
     mcsher: "/assets/music/mcsher.mp3",

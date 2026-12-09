@@ -1,34 +1,16 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Fingerprint } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Container } from "./Container";
 import { SectionBand } from "./SectionBand";
 import { StripedSpacer } from "./StripedSpacer";
 import { useISTClock } from "../../hooks/useISTClock";
-import { useReducedMotion } from "../../hooks/useReducedMotion";
-import { FOOTER_QUOTES, THUMBPRINT_URL } from "../../data/quotes";
+import { FOOTER_QUOTES } from "../../data/quotes";
 import { PROFILE } from "../../data/profile";
-
-interface ThumbprintStamp {
-  id: number;
-  x: number;
-  y: number;
-  rotation: number;
-}
 
 export function Footer() {
   const [quoteIndex, setQuoteIndex] = useState(0);
-  const [stamps, setStamps] = useState<ThumbprintStamp[]>([]);
-  const lastPosRef = useRef<{ x: number; y: number } | null>(null);
-  const timeoutsRef = useRef<Set<number>>(new Set());
-  const thumbAreaRef = useRef<HTMLDivElement | null>(null);
   const istTime = useISTClock(PROFILE.timezone, "IST");
-  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -36,48 +18,6 @@ export function Footer() {
     }, 6000);
     return () => window.clearInterval(interval);
   }, []);
-
-  useEffect(() => {
-    const activeTimeouts = timeoutsRef.current;
-    return () => {
-      activeTimeouts.forEach((id) => window.clearTimeout(id));
-      activeTimeouts.clear();
-    };
-  }, []);
-
-  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (reducedMotion || event.pointerType !== "mouse") return;
-    const container = thumbAreaRef.current;
-    if (!container) return;
-
-    const rect = container.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-
-    if (lastPosRef.current) {
-      const dist = Math.hypot(
-        x - lastPosRef.current.x,
-        y - lastPosRef.current.y
-      );
-      if (dist < 44) return;
-    }
-
-    lastPosRef.current = { x, y };
-    const id = Date.now() + Math.random();
-    const rotation = Math.random() * 28 - 14;
-
-    setStamps((prev) => [...prev.slice(-14), { id, x, y, rotation }]);
-
-    const timer = window.setTimeout(() => {
-      setStamps((prev) => prev.filter((item) => item.id !== id));
-      timeoutsRef.current.delete(timer);
-    }, 1500);
-    timeoutsRef.current.add(timer);
-  };
-
-  const handlePointerLeave = () => {
-    lastPosRef.current = null;
-  };
 
   const activeQuote = FOOTER_QUOTES[quoteIndex] ?? FOOTER_QUOTES[0];
   const currentYear = new Date().getFullYear();
@@ -103,67 +43,6 @@ export function Footer() {
           />
         </a>
       </Container>
-
-      <div className="w-full border-t border-[var(--line)]">
-        <Container className="px-6 sm:px-8">
-          <div
-            ref={thumbAreaRef}
-            onPointerMove={handlePointerMove}
-            onPointerLeave={handlePointerLeave}
-            className="relative isolate overflow-hidden py-14 text-center"
-          >
-            <div
-              className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-              aria-hidden="true"
-            >
-              <AnimatePresence>
-                {stamps.map((stamp) => (
-                  <motion.div
-                    key={stamp.id}
-                    className="absolute size-8 text-sky-400"
-                    style={{
-                      left: stamp.x,
-                      top: stamp.y,
-                      marginLeft: -16,
-                      marginTop: -16,
-                    }}
-                    initial={{
-                      opacity: 0,
-                      scale: 0.72,
-                      rotate: stamp.rotation - 6,
-                    }}
-                    animate={{
-                      opacity: 0.34,
-                      scale: 1,
-                      rotate: stamp.rotation,
-                    }}
-                    exit={{ opacity: 0, scale: 1.08, y: -7 }}
-                    transition={{ duration: 0.55, ease: "easeOut" }}
-                  >
-                    <Fingerprint className="size-full" strokeWidth={0.85} />
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-
-            <div className="mt-4 flex justify-center">
-              <a
-                href={THUMBPRINT_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="group inline-flex items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--bg)] px-4 py-2 text-[13px] font-semibold text-[var(--fg)] transition-colors duration-200 hover:border-sky-400/60 hover:text-sky-300"
-              >
-                <Fingerprint className="size-3.5" aria-hidden="true" />
-                Leave your thumbprint
-                <ArrowRight
-                  className="size-3.5 transition-transform duration-200 group-hover:translate-x-1"
-                  aria-hidden="true"
-                />
-              </a>
-            </div>
-          </div>
-        </Container>
-      </div>
 
       <StripedSpacer className="border-t border-[var(--line)]" />
 
