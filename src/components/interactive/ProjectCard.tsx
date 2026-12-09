@@ -1,135 +1,158 @@
 import { useState } from "react";
-import { Globe } from "lucide-react";
+import { ArrowUpRight, Globe } from "lucide-react";
 import { GitHubBrandIcon } from "../icons/BrandIcons";
 import type { Project } from "../../types/portfolio";
 
 interface ProjectCardProps {
   project: Project;
+  onSelect: (project: Project) => void;
 }
 
-export function ProjectCard({ project }: ProjectCardProps) {
+const MAX_VISIBLE_STACK = 4;
+
+export function ProjectCard({ project, onSelect }: ProjectCardProps) {
   const [imageError, setImageError] = useState(false);
 
+  const visibleStack = project.stack.slice(0, MAX_VISIBLE_STACK);
+  const overflowCount = Math.max(0, project.stack.length - visibleStack.length);
+
   return (
-    <article className="group flex h-full flex-col justify-between rounded-xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[var(--soft)] hover:shadow-md">
-      <div>
-        <div className="relative mb-4 flex h-48 w-full flex-col justify-between overflow-hidden rounded-lg border border-[var(--line)] bg-gradient-to-br from-[var(--chip)] via-[var(--card)] to-[var(--bg)]/40 p-3">
-          <div
-            aria-hidden="true"
-            className="bg-stripes pointer-events-none absolute inset-0 opacity-20"
-          />
-
-          {/* Camera viewfinder hover overlay */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-10 font-mono text-[9px] text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          >
-            <span className="absolute left-2.5 top-2.5 h-2.5 w-2.5 border-l border-t border-white/70" />
-            <span className="absolute right-2.5 top-2.5 h-2.5 w-2.5 border-r border-t border-white/70" />
-            <span className="absolute bottom-2.5 left-2.5 h-2.5 w-2.5 border-b border-l border-white/70" />
-            <span className="absolute bottom-2.5 right-2.5 h-2.5 w-2.5 border-b border-r border-white/70" />
-            <span className="absolute left-7 top-2.5 flex items-center gap-1 text-[8px] font-semibold text-white/80">
-              <span className="size-1.5 animate-pulse rounded-full bg-rose-500" />
-              REC
-            </span>
-            <span className="absolute right-7 top-2.5 text-[8px] font-semibold text-white/80">
-              ISO 400
-            </span>
-          </div>
-
-          {/* Status & Featured badges */}
-          <div className="relative z-20 flex items-center justify-between gap-2">
-            {project.status ? (
-              <span className="rounded border border-amber-500/40 bg-amber-500/20 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-amber-300 backdrop-blur-md">
-                • {project.status}
-              </span>
-            ) : (
-              <span className="flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/20 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-emerald-300 backdrop-blur-md">
-                <span className="relative flex size-1.5" aria-hidden="true">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                  <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
-                </span>
-                Live
-              </span>
-            )}
-
-            {project.featured && (
-              <span className="rounded border border-amber-500/30 bg-amber-400/10 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-amber-500">
-                Featured
-              </span>
-            )}
-          </div>
-
-          {/* Skewed preview image or fallback serif title */}
-          {project.image && !imageError ? (
-            <div className="pointer-events-none absolute -bottom-3 -right-6 h-32 w-56 overflow-hidden rounded-lg border-4 border-[var(--bg)]/40 shadow-xl transition-all duration-300 group-hover:-bottom-1 group-hover:-right-4 sm:-bottom-5 sm:-right-12 sm:h-40 sm:w-72 sm:group-hover:-bottom-2 sm:group-hover:-right-9">
-              <img
-                src={project.image}
-                alt={`${project.title} preview`}
-                loading="lazy"
-                decoding="async"
-                onError={() => setImageError(true)}
-                className="h-full w-full object-cover object-top"
-              />
-            </div>
-          ) : (
-            <span className="self-end font-serif text-2xl text-[var(--fg)] opacity-90">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--card)] shadow-sm transition-all duration-300 focus-within:ring-2 focus-within:ring-[var(--fg)] focus-within:ring-offset-2 focus-within:ring-offset-[var(--bg)] hover:-translate-y-1 hover:border-[var(--line-active)] hover:shadow-md">
+      {/* Full-bleed 16:9 Thumbnail Frame */}
+      <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[var(--line)] bg-[var(--chip)]">
+        {project.image && !imageError ? (
+          <>
+            <img
+              src={project.image}
+              alt={`${project.title} preview`}
+              loading="lazy"
+              decoding="async"
+              onError={() => setImageError(true)}
+              className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/35"
+            />
+          </>
+        ) : (
+          <div className="relative flex h-full w-full items-end p-4">
+            <div
+              aria-hidden="true"
+              className="bg-stripes pointer-events-none absolute inset-0 opacity-25"
+            />
+            <span className="relative font-serif text-2xl text-[var(--fg)] opacity-90">
               {project.title}
             </span>
+          </div>
+        )}
+
+        {/* Top Badges Overlay (high-contrast frosted pills in both themes) */}
+        <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2">
+          {project.status ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-black/70 px-2.5 py-0.5 font-mono text-[9.5px] font-medium uppercase tracking-wider text-amber-300 backdrop-blur-md">
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-amber-400"
+              />
+              {project.status}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-black/70 px-2.5 py-0.5 font-mono text-[9.5px] font-medium uppercase tracking-wider text-emerald-300 backdrop-blur-md">
+              <span className="relative flex size-1.5" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
+              </span>
+              Live
+            </span>
+          )}
+
+          {project.featured && (
+            <span className="rounded-full border border-white/20 bg-black/70 px-2.5 py-0.5 font-mono text-[9.5px] font-medium uppercase tracking-wider text-amber-200 backdrop-blur-md">
+              Featured
+            </span>
           )}
         </div>
 
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-[16px] font-semibold tracking-wide text-[var(--fg)] group-hover:text-[var(--fg)]">
-            {project.title}
-          </h3>
-          <span className="font-mono text-xs text-[var(--soft)]">
-            {project.year}
-          </span>
+        {/* Hover affordance pill */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-2.5 right-3 z-10 inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/70 px-2.5 py-1 font-mono text-[9.5px] font-medium text-white opacity-0 backdrop-blur-md transition-all duration-200 group-hover:opacity-100"
+        >
+          <span>Details</span>
+          <ArrowUpRight className="size-3" />
         </div>
-
-        <p className="mt-2 line-clamp-4 text-[13px] leading-relaxed text-[var(--muted)]">
-          {project.blurb}
-        </p>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--line)]/50 pt-3">
-        <div className="flex flex-wrap gap-1.5">
-          {project.stack.map((tech) => (
-            <span
-              key={tech}
-              className="rounded border border-[var(--line)]/30 bg-[var(--chip)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--muted)]"
+      {/* Card Body */}
+      <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+        <div>
+          <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-[var(--soft)]">
+            <span className="truncate">{project.categories.join(" · ")}</span>
+            <span className="shrink-0 tabular-nums">{project.year}</span>
+          </div>
+
+          <h3 className="mt-1.5 text-[16px] font-semibold leading-snug tracking-tight text-[var(--fg)]">
+            <button
+              type="button"
+              onClick={() => onSelect(project)}
+              aria-label={`View details for ${project.title}`}
+              className="cursor-pointer text-left focus:outline-none after:absolute after:inset-0 after:z-10"
             >
-              {tech}
-            </span>
-          ))}
+              {project.title}
+            </button>
+          </h3>
+
+          <p className="mt-2 line-clamp-3 text-[13px] leading-[1.6] text-[var(--muted)]">
+            {project.blurb}
+          </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2.5 text-[var(--soft)]">
-          {project.links.live && (
-            <a
-              href={project.links.live}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${project.title} live site`}
-              onClick={(event) => event.stopPropagation()}
-              className="transition-all duration-200 hover:-translate-y-0.5 hover:text-[var(--fg)]"
-            >
-              <Globe className="size-4" aria-hidden="true" />
-            </a>
-          )}
-          {project.links.source && (
-            <a
-              href={project.links.source}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${project.title} repository`}
-              onClick={(event) => event.stopPropagation()}
-              className="transition-all duration-200 hover:-translate-y-0.5 hover:text-[var(--fg)]"
-            >
-              <GitHubBrandIcon className="size-4" />
-            </a>
-          )}
+        {/* Footer: Balanced Tech Stack + Direct Links */}
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--line)]/70 pt-3.5">
+          <div className="flex min-w-0 flex-wrap gap-1.5">
+            {visibleStack.map((tech) => (
+              <span
+                key={tech}
+                className="rounded-md border border-[var(--line)]/70 bg-[var(--chip)] px-2 py-0.5 font-mono text-[10px] text-[var(--muted)]"
+              >
+                {tech}
+              </span>
+            ))}
+            {overflowCount > 0 && (
+              <span
+                aria-label={`${overflowCount} more technologies`}
+                className="rounded-md border border-[var(--line)]/50 bg-transparent px-1.5 py-0.5 font-mono text-[10px] text-[var(--soft)] tabular-nums"
+              >
+                +{overflowCount}
+              </span>
+            )}
+          </div>
+
+          <div className="relative z-20 flex shrink-0 items-center gap-1.5">
+            {project.links.live && (
+              <a
+                href={project.links.live}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${project.title} live site`}
+                className="grid size-7 place-items-center rounded-md border border-[var(--line)] bg-[var(--chip)] text-[var(--muted)] transition-colors duration-200 hover:border-[var(--line-active)] hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              >
+                <Globe className="size-3.5" aria-hidden="true" />
+              </a>
+            )}
+            {project.links.source && (
+              <a
+                href={project.links.source}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${project.title} GitHub repository`}
+                className="grid size-7 place-items-center rounded-md border border-[var(--line)] bg-[var(--chip)] text-[var(--muted)] transition-colors duration-200 hover:border-[var(--line-active)] hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]"
+              >
+                <GitHubBrandIcon className="size-3.5" />
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </article>

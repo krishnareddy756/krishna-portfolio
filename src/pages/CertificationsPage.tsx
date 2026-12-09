@@ -1,134 +1,177 @@
-import {
-  Award,
-  Calendar,
-  CircleCheck,
-  GraduationCap,
-  MapPin,
-} from "lucide-react";
+import { useMemo } from "react";
+import { motion } from "framer-motion";
+import { Award, GraduationCap, Layers } from "lucide-react";
 import { Container } from "../components/layout/Container";
 import { SectionBand } from "../components/layout/SectionBand";
+import { CertificationCard } from "../components/interactive/CertificationCard";
+import { EducationTimeline } from "../components/interactive/EducationTimeline";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import { CERTIFICATIONS } from "../data/certifications";
 import { EDUCATION } from "../data/education";
 
 export function CertificationsPage() {
+  const reducedMotion = useReducedMotion();
+
+  const domainCount = useMemo(() => {
+    const domains = new Set(
+      CERTIFICATIONS.map((cert) => cert.domain).filter(Boolean)
+    );
+    return domains.size || 3;
+  }, []);
+
+  const cgpaValue =
+    EDUCATION[0]?.score.replace(/^CGPA:\s*/i, "").trim() || "8.68";
+
+  const summaryStats = [
+    {
+      label: "Certifications",
+      value: String(CERTIFICATIONS.length),
+      sublabel: "Verified Credentials",
+      icon: Award,
+    },
+    {
+      label: "Core Domains",
+      value: String(domainCount),
+      sublabel: "Cloud, DB & GenAI",
+      icon: Layers,
+    },
+    {
+      label: "B.Tech CS",
+      value: cgpaValue,
+      sublabel: "CGPA · VIT Amaravathi",
+      icon: GraduationCap,
+    },
+  ] as const;
+
+  const reveal = (delay = 0) => ({
+    initial: reducedMotion ? false : { opacity: 0, y: 12 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: "-40px" as const },
+    transition: {
+      duration: 0.4,
+      delay: reducedMotion ? 0 : delay,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  });
+
   return (
     <div className="min-h-fit bg-[var(--bg)] text-[var(--fg)]">
       <SectionBand
         title="Certifications & Education"
         aside={
-          <span className="font-mono text-[10px] text-[var(--muted)]">
-            ACADEMIC &amp; PROFESSIONAL CREDENTIALS
+          <span className="hidden font-mono text-[10px] uppercase tracking-widest text-[var(--soft)] sm:inline">
+            Academic &amp; Professional Credentials
           </span>
         }
       />
 
-      <Container className="px-6 py-6 sm:px-8 sm:py-8">
-        <p className="mb-8 text-sm leading-relaxed text-[var(--muted)]">
-          Official industry certifications, cloud accreditations, and formal
-          academic background in Computer Science &amp; Engineering.
-        </p>
+      <Container className="px-6 py-7 sm:px-8 sm:py-9">
+        {/* Editorial Intro */}
+        <motion.p
+          {...reveal(0)}
+          className="max-w-[64ch] text-[14.5px] leading-[1.7] text-[var(--muted)] sm:text-[15px]"
+        >
+          Official industry certifications across cloud infrastructure, database
+          administration, and generative AI—paired with formal academic training
+          in Computer Science &amp; Engineering.
+        </motion.p>
+
+        {/* Summary Metrics Strip */}
+        <motion.div
+          {...reveal(0.06)}
+          className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3"
+        >
+          {summaryStats.map((stat) => {
+            const Icon = stat.icon;
+            return (
+              <div
+                key={stat.label}
+                className="flex items-center gap-3.5 rounded-xl border border-[var(--line)] bg-[var(--card)] p-4"
+              >
+                <span
+                  aria-hidden="true"
+                  className="grid size-9 shrink-0 place-items-center rounded-lg border border-[var(--line)] bg-[var(--chip)] text-[var(--muted)]"
+                >
+                  <Icon size={16} strokeWidth={1.75} />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-serif text-[26px] leading-none tracking-tight text-[var(--fg)] tabular-nums">
+                      {stat.value}
+                    </span>
+                    <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--muted)]">
+                      {stat.label}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 truncate font-mono text-[10.5px] text-[var(--soft)]">
+                    {stat.sublabel}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </motion.div>
 
         {/* Professional Certifications */}
-        <section className="mb-12" aria-labelledby="certifications-heading">
-          <div className="mb-4 flex items-center gap-2">
-            <Award
-              className="h-4 w-4 text-[var(--accent)]"
-              aria-hidden="true"
-            />
-            <h2
-              id="certifications-heading"
-              className="font-mono text-xs uppercase tracking-wider text-[var(--fg)]"
-            >
-              Professional Certifications
-            </h2>
+        <section
+          className="mt-10"
+          aria-labelledby="certifications-heading"
+        >
+          <div className="mb-4 flex items-center justify-between gap-3 border-b border-[var(--line)] pb-3">
+            <div className="flex items-center gap-2">
+              <Award
+                className="size-4 text-[var(--fg)]"
+                aria-hidden="true"
+              />
+              <h3
+                id="certifications-heading"
+                className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[var(--fg)]"
+              >
+                Professional Certifications
+              </h3>
+            </div>
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--soft)] tabular-nums">
+              {String(CERTIFICATIONS.length).padStart(2, "0")} Total
+            </span>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            {CERTIFICATIONS.map((cert) => (
-              <article
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {CERTIFICATIONS.map((cert, index) => (
+              <motion.div
                 key={cert.name}
-                className="group relative rounded-lg border border-[var(--line)] bg-[var(--card)] p-4 transition-all duration-200 hover:border-[var(--line-active)] hover:shadow-sm"
+                {...reveal(0.05 * index)}
+                className="h-full"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-1.5 text-[var(--accent)]">
-                      <CircleCheck
-                        className="h-3.5 w-3.5 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
-                        {cert.issuer}
-                      </span>
-                    </div>
-                    <h3 className="text-sm font-medium text-[var(--fg)] transition-colors group-hover:text-[var(--accent)]">
-                      {cert.name}
-                    </h3>
-                  </div>
-
-                  {cert.year && (
-                    <span className="shrink-0 rounded border border-[var(--line)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--muted)]">
-                      {cert.year}
-                    </span>
-                  )}
-                </div>
-              </article>
+                <CertificationCard cert={cert} headingLevel="h4" />
+              </motion.div>
             ))}
           </div>
         </section>
 
-        {/* Formal Education */}
-        <section aria-labelledby="education-heading">
-          <div className="mb-4 flex items-center gap-2">
-            <GraduationCap
-              className="h-4 w-4 text-[var(--accent)]"
-              aria-hidden="true"
-            />
-            <h2
-              id="education-heading"
-              className="font-mono text-xs uppercase tracking-wider text-[var(--fg)]"
-            >
-              Formal Education
-            </h2>
-          </div>
-
-          <div className="space-y-4">
-            {EDUCATION.map((edu) => (
-              <article
-                key={edu.institution}
-                className="rounded-lg border border-[var(--line)] bg-[var(--card)] p-5 transition-all duration-200 hover:border-[var(--line-active)]"
+        {/* Formal Education Timeline */}
+        <section
+          className="mt-12"
+          aria-labelledby="education-heading"
+        >
+          <div className="mb-5 flex items-center justify-between gap-3 border-b border-[var(--line)] pb-3">
+            <div className="flex items-center gap-2">
+              <GraduationCap
+                className="size-4 text-[var(--fg)]"
+                aria-hidden="true"
+              />
+              <h3
+                id="education-heading"
+                className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[var(--fg)]"
               >
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-                  <div>
-                    <h3 className="text-sm font-semibold text-[var(--fg)]">
-                      {edu.institution}
-                    </h3>
-                    <p className="mt-0.5 text-xs text-[var(--muted)]">
-                      {edu.degree}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-3 font-mono text-[11px] text-[var(--muted)]">
-                    <span className="flex items-center gap-1">
-                      <Calendar className="h-3 w-3" aria-hidden="true" />
-                      {edu.period}
-                    </span>
-                    {edu.location && (
-                      <span className="hidden items-center gap-1 sm:flex">
-                        <MapPin className="h-3 w-3" aria-hidden="true" />
-                        {edu.location}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="mt-3 flex items-center gap-2">
-                  <span className="inline-block rounded border border-[var(--line)] bg-[var(--chip)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--accent)]">
-                    {edu.score}
-                  </span>
-                </div>
-              </article>
-            ))}
+                Formal Education
+              </h3>
+            </div>
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--soft)] tabular-nums">
+              {String(EDUCATION.length).padStart(2, "0")} Milestones
+            </span>
           </div>
+
+          <EducationTimeline items={EDUCATION} headingLevel="h4" />
         </section>
       </Container>
     </div>

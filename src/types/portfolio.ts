@@ -42,6 +42,11 @@ export interface ExperienceItem {
   period: string;
   blurb: string;
   url?: string;
+  location?: string;
+  employmentType?: string;
+  current?: boolean;
+  highlights?: readonly string[];
+  technologies?: readonly string[];
 }
 
 export interface FreelanceProject {
@@ -80,10 +85,15 @@ export interface EducationItem {
   location?: string;
 }
 
+export type CertificationDomain = "Cloud" | "Database" | "Generative AI";
+
 export interface CertificationItem {
   name: string;
   issuer: string;
   year?: string;
+  domain?: CertificationDomain;
+  icon?: string;
+  url?: string;
 }
 
 export interface WritingEntry {

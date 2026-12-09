@@ -71,6 +71,35 @@ body {
   );
 }
 
+.bg-margin-dots {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    var(--margin-dot) 1px,
+    transparent 0
+  );
+  background-size: 24px 24px;
+}
+
+.bg-margin-ruler-minor {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--margin-tick) 0,
+    var(--margin-tick) 1px,
+    transparent 1px,
+    transparent 16px
+  );
+}
+
+.bg-margin-ruler-major {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--line-active) 0,
+    var(--line-active) 1px,
+    transparent 1px,
+    transparent 80px
+  );
+}
+
 .text-glitch {
   text-shadow:
     -1.5px 0 0 rgba(0, 200, 255, 0.6),

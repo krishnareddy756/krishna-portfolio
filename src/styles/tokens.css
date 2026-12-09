@@ -11,6 +11,8 @@
   --line: rgba(255, 255, 255, 0.1);
   --line-active: rgba(255, 255, 255, 0.28);
   --stripe: rgba(255, 255, 255, 0.055);
+  --margin-dot: rgba(255, 255, 255, 0.085);
+  --margin-tick: rgba(255, 255, 255, 0.14);
   --hover: rgba(255, 255, 255, 0.05);
   --card: #101010;
   --chip: #161616;
@@ -36,6 +38,8 @@
   --line: rgba(0, 0, 0, 0.1);
   --line-active: rgba(0, 0, 0, 0.28);
   --stripe: rgba(0, 0, 0, 0.055);
+  --margin-dot: rgba(0, 0, 0, 0.085);
+  --margin-tick: rgba(0, 0, 0, 0.15);
   --hover: rgba(0, 0, 0, 0.04);
   --card: #ffffff;
   --chip: #f4f4f5;

@@ -11,7 +11,7 @@ export function SectionBand({ title, aside, id }: SectionBandProps) {
   return (
     <div
       id={id}
-      className="relative w-full border-y border-[var(--line)] bg-stripes"
+      className="relative w-full border-y border-[var(--line)] bg-[var(--bg)] bg-stripes"
     >
       <Container className="bg-[var(--bg)]">
         <span

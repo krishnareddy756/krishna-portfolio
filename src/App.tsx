@@ -58,7 +58,7 @@ function RoutedAppShell() {
   return (
     <AppLayout
       onOpenPalette={() => setPaletteOpen(true)}
-      sideRail={<OnThisPageRail />}
+      sideRail={<OnThisPageRail onOpenPalette={() => setPaletteOpen(true)} />}
       overlays={
         <CommandPalette
           open={paletteOpen}

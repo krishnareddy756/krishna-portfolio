@@ -105,6 +105,7 @@ export function scanViewportDom(): DomScanResult {
     if (boxes.length >= MAX_SCANNED_ELEMENTS) return;
     if (!(el instanceof HTMLElement || el instanceof SVGElement)) return;
     if (el.classList.contains("pl-root")) return;
+    if (el.hasAttribute("data-preloader-ignore")) return;
 
     const tag = el.tagName.toUpperCase();
     if (SKIP_TAGS.has(tag)) return;

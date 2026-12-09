@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { BottomBlur } from "./BottomBlur";
+import { SideMarginChrome } from "./SideMarginChrome";
 import { KNOWN_ROUTES } from "../../data/navigation";
 
 interface AppLayoutProps {
@@ -31,6 +32,7 @@ export function AppLayout({
           : "relative min-h-screen bg-[var(--bg)] font-sans text-[var(--fg)] antialiased transition-colors duration-300"
       }
     >
+      {showChrome && <SideMarginChrome />}
       {showChrome && <Navbar onOpenPalette={onOpenPalette} />}
       {showChrome && sideRail}
       <main className={isNotFound ? "relative" : "relative z-10"}>
